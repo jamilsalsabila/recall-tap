@@ -84,6 +84,12 @@
         display: block;
         animation: float 3s ease-in-out infinite;
       }
+      .logo-icon-img {
+        width: 80px;
+        height: 80px;
+        object-fit: contain;
+        margin-bottom: 12px;
+      }
       .logo-title {
         font-size: 36px;
         font-weight: 900;
@@ -169,6 +175,18 @@
         text-align: center;
         margin-top: 16px;
         line-height: 1.7;
+      }
+      .icon-credit {
+        margin-top: 12px;
+        font-size: 11px;
+        color: var(--text2);
+        text-align: center;
+      }
+
+      .icon-credit a {
+        color: var(--primary);
+        text-decoration: none;
+        font-weight: 700;
       }
 
       /* GAME SCREEN */
@@ -759,7 +777,11 @@
       <!-- START -->
       <div id="start-screen" class="screen active">
         <div class="logo-area">
-          <span class="logo-icon">🧠</span>
+          <img
+            src="assets/card-games.png"
+            alt="Recall Tap Logo"
+            class="logo-icon-img"
+          />
           <div class="logo-title">Recall Tap</div>
           <div class="logo-sub">Train your brain, one tap at a time</div>
         </div>
@@ -791,6 +813,15 @@
         <div class="howto">
           Memorize the grocery list · Tap in order · Don't miss!
         </div>
+        <p class="credit">
+          Icon by
+          <a
+            href="https://www.flaticon.com/free-icons/board-game"
+            target="_blank"
+          >
+            Freepik - Flaticon
+          </a>
+        </p>
       </div>
 
       <!-- GAME -->
@@ -1308,5 +1339,11 @@
         }
       }
     </script>
+    <p class="credit">
+      Icon by
+      <a href="https://www.flaticon.com/free-icons/board-game" target="_blank">
+        Freepik - Flaticon
+      </a>
+    </p>
   </body>
 </html>
