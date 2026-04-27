@@ -1,0 +1,1310 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+    />
+    <title>Recall Tap</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        -webkit-tap-highlight-color: transparent;
+        user-select: none;
+      }
+      :root {
+        --bg: #fff5ec;
+        --card: #ffffff;
+        --primary: #ff6b35;
+        --primary-light: #ffe4d6;
+        --success: #2ecc71;
+        --success-light: #d5f5e3;
+        --danger: #e74c3c;
+        --danger-light: #fadbd8;
+        --purple: #9b59b6;
+        --blue: #3498db;
+        --text: #2c2c2c;
+        --text2: #888;
+        --border: #e8e0d8;
+        --shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.06);
+      }
+      html,
+      body {
+        height: 100%;
+        overflow: hidden;
+        background: var(--bg);
+        font-family: "Nunito", sans-serif;
+        color: var(--text);
+      }
+      #app {
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 0;
+      }
+      .screen {
+        display: none;
+        flex-direction: column;
+        align-items: center;
+        width: 100%;
+        max-width: 400px;
+        height: 100%;
+        padding: 16px;
+      }
+      .screen.active {
+        display: flex;
+      }
+
+      /* START SCREEN */
+      #start-screen {
+        justify-content: center;
+        gap: 0;
+        background: var(--bg);
+        padding: 32px 24px;
+      }
+      .logo-area {
+        text-align: center;
+        margin-bottom: 32px;
+      }
+      .logo-icon {
+        font-size: 72px;
+        margin-bottom: 12px;
+        display: block;
+        animation: float 3s ease-in-out infinite;
+      }
+      .logo-title {
+        font-size: 36px;
+        font-weight: 900;
+        color: var(--primary);
+        letter-spacing: -1px;
+      }
+      .logo-sub {
+        font-size: 15px;
+        color: var(--text2);
+        margin-top: 4px;
+        font-weight: 600;
+      }
+      .start-preview {
+        background: var(--card);
+        border-radius: 20px;
+        padding: 20px;
+        margin-bottom: 28px;
+        width: 100%;
+        box-shadow: var(--shadow);
+      }
+      .preview-label {
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--text2);
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        margin-bottom: 12px;
+      }
+      .preview-items {
+        display: flex;
+        gap: 10px;
+        justify-content: center;
+        font-size: 32px;
+      }
+      .preview-arrow {
+        color: var(--text2);
+        font-size: 20px;
+        text-align: center;
+        margin: 8px 0;
+        font-weight: 700;
+      }
+      .preview-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8px;
+        max-width: 180px;
+        margin: 0 auto;
+      }
+      .preview-cell {
+        background: var(--bg);
+        border-radius: 10px;
+        padding: 8px;
+        text-align: center;
+        font-size: 24px;
+      }
+      .preview-cell.target {
+        background: var(--primary-light);
+        border: 2px solid var(--primary);
+      }
+      .btn-play {
+        background: var(--primary);
+        color: #fff;
+        border: none;
+        border-radius: 16px;
+        padding: 18px 0;
+        width: 100%;
+        font-size: 18px;
+        font-weight: 800;
+        cursor: pointer;
+        letter-spacing: 0.5px;
+        box-shadow: 0 6px 0 #c94e1e;
+        transition:
+          transform 0.1s,
+          box-shadow 0.1s;
+      }
+      .btn-play:active {
+        transform: translateY(3px);
+        box-shadow: 0 3px 0 #c94e1e;
+      }
+      .howto {
+        font-size: 13px;
+        color: var(--text2);
+        text-align: center;
+        margin-top: 16px;
+        line-height: 1.7;
+      }
+
+      /* GAME SCREEN */
+      #game-screen {
+        justify-content: flex-start;
+        padding: 12px 16px 8px;
+        gap: 0;
+      }
+      .hud {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 8px;
+      }
+      .hud-score {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .hud-score-label {
+        font-size: 10px;
+        font-weight: 700;
+        color: var(--text2);
+        text-transform: uppercase;
+        letter-spacing: 1px;
+      }
+      .hud-score-val {
+        font-size: 26px;
+        font-weight: 900;
+        color: var(--text);
+      }
+      .hud-round {
+        background: var(--primary);
+        color: #fff;
+        border-radius: 12px;
+        padding: 6px 14px;
+        font-size: 13px;
+        font-weight: 800;
+      }
+      #lives-display {
+        font-size: 20px;
+        font-weight: 700;
+        min-width: 70px;
+        text-align: center;
+      }
+      .streak-badge {
+        background: linear-gradient(135deg, #f7971e, #ffd200);
+        color: #7a4a00;
+        border-radius: 10px;
+        padding: 4px 10px;
+        font-size: 12px;
+        font-weight: 800;
+        display: none;
+        align-items: center;
+        gap: 4px;
+      }
+      .streak-badge.show {
+        display: flex;
+      }
+      .phase-label {
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 1.5px;
+        color: var(--text2);
+        margin-bottom: 4px;
+        align-self: flex-start;
+      }
+
+      /* TIMER BAR */
+      .timer-wrap {
+        width: 100%;
+        height: 6px;
+        background: var(--border);
+        border-radius: 3px;
+        margin-bottom: 10px;
+        overflow: hidden;
+      }
+      .timer-bar {
+        height: 100%;
+        border-radius: 3px;
+        background: var(--primary);
+        transition: width linear;
+      }
+      .timer-bar.warning {
+        background: #e74c3c;
+      }
+
+      /* ORDER BAR */
+      .order-bar {
+        width: 100%;
+        background: var(--card);
+        border-radius: 16px;
+        padding: 12px 14px;
+        margin-bottom: 10px;
+        box-shadow: var(--shadow-sm);
+      }
+      .order-bar-label {
+        font-size: 10px;
+        font-weight: 700;
+        color: var(--text2);
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        margin-bottom: 8px;
+      }
+      .order-slots {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+      .order-slot {
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
+        background: var(--bg);
+        border: 2px dashed var(--border);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 22px;
+        position: relative;
+        transition: all 0.2s;
+        flex-shrink: 0;
+      }
+      .order-slot.filled {
+        background: var(--success-light);
+        border-color: var(--success);
+        border-style: solid;
+      }
+      .order-slot.filled::after {
+        content: "✓";
+        position: absolute;
+        top: -5px;
+        right: -5px;
+        background: var(--success);
+        color: #fff;
+        font-size: 10px;
+        font-weight: 800;
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        line-height: 16px;
+        text-align: center;
+      }
+      .order-slot.active {
+        background: var(--primary-light);
+        border-color: var(--primary);
+        border-style: solid;
+        animation: pulse-slot 1s ease-in-out infinite;
+      }
+      .order-slot.wrong {
+        background: var(--danger-light);
+        border-color: var(--danger);
+        border-style: solid;
+        animation: shake 0.4s ease;
+      }
+      .order-slot.small {
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+        font-size: 18px;
+      }
+
+      /* MEMORIZE PANEL */
+      .memorize-panel {
+        width: 100%;
+        background: var(--card);
+        border-radius: 20px;
+        padding: 20px;
+        margin-bottom: 10px;
+        box-shadow: var(--shadow);
+        text-align: center;
+      }
+      .memorize-title {
+        font-size: 13px;
+        font-weight: 700;
+        color: var(--text2);
+        text-transform: uppercase;
+        letter-spacing: 1.5px;
+        margin-bottom: 16px;
+      }
+      .memorize-items {
+        display: flex;
+        gap: 12px;
+        justify-content: center;
+        flex-wrap: wrap;
+      }
+      .mem-item {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 4px;
+        animation: popIn 0.3s ease;
+      }
+      .mem-emoji {
+        font-size: 36px;
+        width: 60px;
+        height: 60px;
+        background: var(--bg);
+        border-radius: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .mem-label {
+        font-size: 11px;
+        font-weight: 700;
+        color: var(--text2);
+      }
+      .memorize-hint {
+        font-size: 13px;
+        color: var(--primary);
+        font-weight: 700;
+        margin-top: 12px;
+      }
+
+      /* GRID */
+      .grid-wrap {
+        width: 100%;
+        flex: 1;
+        display: flex;
+        align-items: flex-start;
+        justify-content: center;
+      }
+      .grid {
+        display: grid;
+        gap: 8px;
+        width: 100%;
+      }
+      .grid-3 {
+        grid-template-columns: repeat(3, 1fr);
+      }
+      .grid-4 {
+        grid-template-columns: repeat(4, 1fr);
+      }
+      .grid-cell {
+        aspect-ratio: 1;
+        background: var(--card);
+        border-radius: 14px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+        cursor: pointer;
+        box-shadow: var(--shadow-sm);
+        border: 2px solid transparent;
+        transition:
+          transform 0.1s,
+          border-color 0.15s;
+        font-size: 28px;
+        position: relative;
+      }
+      .grid-cell:active {
+        transform: scale(0.92);
+      }
+      .grid-cell-label {
+        font-size: 9px;
+        font-weight: 700;
+        color: var(--text2);
+        pointer-events: none;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+      }
+      .grid-cell.correct-flash {
+        animation: correctPop 0.4s ease forwards;
+        border-color: var(--success);
+        background: var(--success-light);
+      }
+      .grid-cell.wrong-flash {
+        animation: wrongShake 0.4s ease;
+        border-color: var(--danger);
+        background: var(--danger-light);
+      }
+      .grid-cell.disabled {
+        opacity: 0.4;
+        cursor: default;
+        pointer-events: none;
+      }
+
+      /* RESULT */
+      #result-screen {
+        justify-content: center;
+        gap: 16px;
+        background: var(--bg);
+      }
+      .result-card {
+        background: var(--card);
+        border-radius: 24px;
+        padding: 32px 24px;
+        width: calc(100% - 32px);
+        text-align: center;
+        box-shadow: var(--shadow);
+      }
+      .result-emoji {
+        font-size: 64px;
+        margin-bottom: 8px;
+        display: block;
+      }
+      .result-title {
+        font-size: 28px;
+        font-weight: 900;
+        margin-bottom: 4px;
+      }
+      .result-sub {
+        font-size: 15px;
+        color: var(--text2);
+        margin-bottom: 20px;
+      }
+      .result-stats {
+        display: flex;
+        gap: 12px;
+        justify-content: center;
+        margin-bottom: 20px;
+      }
+      .stat-box {
+        background: var(--bg);
+        border-radius: 14px;
+        padding: 12px 20px;
+        text-align: center;
+      }
+      .stat-num {
+        font-size: 24px;
+        font-weight: 900;
+        color: var(--primary);
+      }
+      .stat-lbl {
+        font-size: 11px;
+        font-weight: 700;
+        color: var(--text2);
+        text-transform: uppercase;
+      }
+      .btn-next {
+        background: var(--primary);
+        color: #fff;
+        border: none;
+        border-radius: 14px;
+        padding: 16px 0;
+        width: 100%;
+        font-size: 16px;
+        font-weight: 800;
+        cursor: pointer;
+        box-shadow: 0 5px 0 #c94e1e;
+        transition:
+          transform 0.1s,
+          box-shadow 0.1s;
+      }
+      .btn-next:active {
+        transform: translateY(3px);
+        box-shadow: 0 2px 0 #c94e1e;
+      }
+
+      /* GAME OVER */
+      #gameover-screen {
+        justify-content: center;
+        gap: 16px;
+        background: var(--bg);
+      }
+      .go-card {
+        background: var(--card);
+        border-radius: 24px;
+        padding: 32px 24px;
+        width: calc(100% - 32px);
+        text-align: center;
+        box-shadow: var(--shadow);
+      }
+      .go-title {
+        font-size: 32px;
+        font-weight: 900;
+        color: var(--danger);
+        margin-bottom: 4px;
+      }
+      .go-sub {
+        font-size: 15px;
+        color: var(--text2);
+        margin-bottom: 20px;
+      }
+      .go-stats {
+        display: flex;
+        gap: 12px;
+        justify-content: center;
+        flex-wrap: wrap;
+        margin-bottom: 24px;
+      }
+      .go-stat {
+        background: var(--bg);
+        border-radius: 14px;
+        padding: 12px 18px;
+        text-align: center;
+      }
+      .go-stat-num {
+        font-size: 26px;
+        font-weight: 900;
+        color: var(--primary);
+      }
+      .go-stat-lbl {
+        font-size: 10px;
+        font-weight: 700;
+        color: var(--text2);
+        text-transform: uppercase;
+      }
+      .btn-restart {
+        background: var(--primary);
+        color: #fff;
+        border: none;
+        border-radius: 14px;
+        padding: 16px 0;
+        width: 100%;
+        font-size: 16px;
+        font-weight: 800;
+        cursor: pointer;
+        box-shadow: 0 5px 0 #c94e1e;
+        transition:
+          transform 0.1s,
+          box-shadow 0.1s;
+        margin-bottom: 8px;
+      }
+      .btn-restart:active {
+        transform: translateY(3px);
+        box-shadow: 0 2px 0 #c94e1e;
+      }
+      .best-tag {
+        font-size: 13px;
+        color: var(--purple);
+        font-weight: 700;
+      }
+
+      /* FLOATING SCORE */
+      .float-score {
+        position: fixed;
+        font-size: 20px;
+        font-weight: 900;
+        color: var(--success);
+        pointer-events: none;
+        z-index: 999;
+        animation: floatUp 0.8s ease forwards;
+      }
+      .float-score.wrong {
+        color: var(--danger);
+      }
+
+      /* ANIMATIONS */
+      @keyframes float {
+        0%,
+        100% {
+          transform: translateY(0);
+        }
+        50% {
+          transform: translateY(-8px);
+        }
+      }
+      @keyframes popIn {
+        0% {
+          transform: scale(0.5);
+          opacity: 0;
+        }
+        60% {
+          transform: scale(1.1);
+        }
+        100% {
+          transform: scale(1);
+          opacity: 1;
+        }
+      }
+      @keyframes correctPop {
+        0% {
+          transform: scale(1);
+        }
+        30% {
+          transform: scale(1.15);
+        }
+        60% {
+          transform: scale(0.95);
+        }
+        100% {
+          transform: scale(1);
+        }
+      }
+      @keyframes wrongShake {
+        0%,
+        100% {
+          transform: translateX(0);
+        }
+        20% {
+          transform: translateX(-6px);
+        }
+        40% {
+          transform: translateX(6px);
+        }
+        60% {
+          transform: translateX(-4px);
+        }
+        80% {
+          transform: translateX(4px);
+        }
+      }
+      @keyframes shake {
+        0%,
+        100% {
+          transform: translateX(0);
+        }
+        25% {
+          transform: translateX(-5px);
+        }
+        75% {
+          transform: translateX(5px);
+        }
+      }
+      @keyframes pulse-slot {
+        0%,
+        100% {
+          box-shadow: 0 0 0 0 rgba(255, 107, 53, 0.4);
+        }
+        50% {
+          box-shadow: 0 0 0 6px rgba(255, 107, 53, 0);
+        }
+      }
+      @keyframes floatUp {
+        0% {
+          transform: translateY(0);
+          opacity: 1;
+        }
+        100% {
+          transform: translateY(-50px);
+          opacity: 0;
+        }
+      }
+      @keyframes celebrate {
+        0% {
+          transform: scale(0.8) rotate(-5deg);
+          opacity: 0;
+        }
+        60% {
+          transform: scale(1.05) rotate(2deg);
+          opacity: 1;
+        }
+        100% {
+          transform: scale(1) rotate(0deg);
+          opacity: 1;
+        }
+      }
+      .celebrate {
+        animation: celebrate 0.5s ease forwards;
+      }
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(10px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+      .fade-in {
+        animation: fadeIn 0.3s ease;
+      }
+
+      /* Confetti */
+      .confetti-piece {
+        position: fixed;
+        width: 8px;
+        height: 8px;
+        border-radius: 2px;
+        pointer-events: none;
+        z-index: 9999;
+        animation: confettiFall var(--dur, 1.2s) ease forwards;
+      }
+      @keyframes confettiFall {
+        0% {
+          transform: translateY(-20px) rotate(0deg);
+          opacity: 1;
+        }
+        100% {
+          transform: translateY(80vh) rotate(var(--rot, 360deg));
+          opacity: 0;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="app">
+      <!-- START -->
+      <div id="start-screen" class="screen active">
+        <div class="logo-area">
+          <span class="logo-icon">🧠</span>
+          <div class="logo-title">Recall Tap</div>
+          <div class="logo-sub">Train your brain, one tap at a time</div>
+        </div>
+        <div class="start-preview">
+          <div class="preview-label">How to play</div>
+          <div class="preview-items">
+            🥛<span
+              style="font-size: 20px; color: var(--text2); align-self: center"
+              >→</span
+            >🍞<span
+              style="font-size: 20px; color: var(--text2); align-self: center"
+              >→</span
+            >🍎
+          </div>
+          <div class="preview-arrow">↓ Remember, then tap!</div>
+          <div class="preview-grid">
+            <div class="preview-cell target">🥛</div>
+            <div class="preview-cell">🧀</div>
+            <div class="preview-cell">🍇</div>
+            <div class="preview-cell">🍫</div>
+            <div class="preview-cell target">🍞</div>
+            <div class="preview-cell">🥕</div>
+            <div class="preview-cell">☕</div>
+            <div class="preview-cell">🍌</div>
+            <div class="preview-cell target">🍎</div>
+          </div>
+        </div>
+        <button class="btn-play" onclick="startGame()">▶ Play Now</button>
+        <div class="howto">
+          Memorize the grocery list · Tap in order · Don't miss!
+        </div>
+      </div>
+
+      <!-- GAME -->
+      <div id="game-screen" class="screen">
+        <!-- <div class="hud">
+          <div class="hud-score">
+            <div class="hud-score-label">Score</div>
+            <div class="hud-score-val" id="hud-score">0</div>
+          </div>
+          <div class="streak-badge" id="streak-badge">
+            🔥 <span id="streak-count">0</span>x
+          </div>
+          <div class="hud-round" id="hud-round">Round 1</div>
+        </div> -->
+        <div class="hud">
+          <div class="hud-score">
+            <div class="hud-score-label">Score</div>
+            <div class="hud-score-val" id="hud-score">0</div>
+          </div>
+
+          <div class="streak-badge" id="streak-badge">
+            🔥 <span id="streak-count">0</span>x
+          </div>
+
+          <div style="display: flex; align-items: center; gap: 8px">
+            <div id="lives-display">❤️❤️❤️</div>
+            <div class="hud-round" id="hud-round">Round 1</div>
+          </div>
+        </div>
+        <div class="timer-wrap">
+          <div class="timer-bar" id="timer-bar"></div>
+        </div>
+        <div class="phase-label" id="phase-label">MEMORIZE</div>
+        <div class="order-bar">
+          <div class="order-bar-label">Your order</div>
+          <div class="order-slots" id="order-slots"></div>
+        </div>
+        <div id="memorize-panel" class="memorize-panel">
+          <div class="memorize-title">Remember this list!</div>
+          <div class="memorize-items" id="memorize-items"></div>
+          <div class="memorize-hint" id="mem-countdown"></div>
+        </div>
+        <div class="grid-wrap">
+          <div class="grid grid-3" id="item-grid"></div>
+        </div>
+      </div>
+
+      <!-- RESULT -->
+      <div id="result-screen" class="screen">
+        <div class="result-card celebrate" id="result-card">
+          <span class="result-emoji" id="result-emoji">🎉</span>
+          <div class="result-title" id="result-title">Perfect!</div>
+          <div class="result-sub" id="result-sub">Round 1 complete</div>
+          <div class="result-stats">
+            <div class="stat-box">
+              <div class="stat-num" id="res-score">0</div>
+              <div class="stat-lbl">Score</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-num" id="res-streak">0</div>
+              <div class="stat-lbl">Streak</div>
+            </div>
+          </div>
+          <button class="btn-next" onclick="nextRound()">Next Round →</button>
+        </div>
+      </div>
+
+      <!-- GAME OVER -->
+      <div id="gameover-screen" class="screen">
+        <div class="go-card">
+          <div style="font-size: 56px; margin-bottom: 8px">😵</div>
+          <div class="go-title">Game Over</div>
+          <div class="go-sub" id="go-sub">Better luck next time!</div>
+          <div class="go-stats">
+            <div class="go-stat">
+              <div class="go-stat-num" id="go-score">0</div>
+              <div class="go-stat-lbl">Score</div>
+            </div>
+            <div class="go-stat">
+              <div class="go-stat-num" id="go-rounds">0</div>
+              <div class="go-stat-lbl">Rounds</div>
+            </div>
+            <div class="go-stat">
+              <div class="go-stat-num" id="go-best-streak">0</div>
+              <div class="go-stat-lbl">Best Streak</div>
+            </div>
+          </div>
+          <div class="best-tag" id="go-best-tag"></div>
+          <br />
+          <button class="btn-restart" onclick="startGame()">
+            🔄 Play Again
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const ITEMS = [
+        { e: "🥛", n: "Milk" },
+        { e: "🍞", n: "Bread" },
+        { e: "🍎", n: "Apple" },
+        { e: "🍌", n: "Banana" },
+        { e: "🥚", n: "Eggs" },
+        { e: "🧀", n: "Cheese" },
+        { e: "☕", n: "Coffee" },
+        { e: "🍫", n: "Choc" },
+        { e: "🍅", n: "Tomato" },
+        { e: "🥕", n: "Carrot" },
+        { e: "🍇", n: "Grapes" },
+        { e: "🍪", n: "Cookie" },
+        { e: "🍓", n: "Berry" },
+        { e: "🥤", n: "Juice" },
+        { e: "🍉", n: "Melon" },
+        { e: "🧈", n: "Butter" },
+      ];
+
+      let score = 0,
+        round = 0,
+        streak = 0,
+        bestStreak = 0,
+        bestScore = 0,
+        lives = 3;
+      let currentOrder = [],
+        tapIndex = 0,
+        timerInterval = null,
+        countdownInterval = null,
+        memorizeTimeout = null;
+      let gameActive = false;
+
+      function getDifficulty(r) {
+        // if (r <= 5)
+        //   return { orderLen: 3, memTime: 3000, gridSize: 9, dupes: false };
+        // if (r <= 10)
+        //   return {
+        //     orderLen: Math.min(4 + Math.floor((r - 6) / 2), 5),
+        //     memTime: Math.max(2500 - r * 30, 1500),
+        //     gridSize: 12,
+        //     dupes: r >= 8,
+        //   };
+        // return {
+        //   orderLen: Math.min(5 + Math.floor((r - 11) / 3), 7),
+        //   memTime: Math.max(2000 - r * 20, 1200),
+        //   gridSize: 16,
+        //   dupes: true,
+        // };
+        if (r <= 5) {
+          return {
+            orderLen: 3,
+            memTime: 3000,
+            gridSize: 9,
+            dupes: false,
+          };
+        }
+
+        if (r <= 10) {
+          return {
+            orderLen: 4,
+            memTime: 2800,
+            gridSize: 9, // tetap 9 dulu
+            dupes: r >= 8,
+          };
+        }
+
+        if (r <= 15) {
+          return {
+            orderLen: 5,
+            memTime: 2500,
+            gridSize: 12,
+            dupes: true,
+          };
+        }
+
+        return {
+          orderLen: 6,
+          memTime: 2200,
+          gridSize: 12, // jangan langsung 16
+          dupes: true,
+        };
+      }
+
+      function shuffle(a) {
+        let b = [...a];
+        for (let i = b.length - 1; i > 0; i--) {
+          let j = Math.floor(Math.random() * (i + 1));
+          [b[i], b[j]] = [b[j], b[i]];
+        }
+        return b;
+      }
+
+      function startGame() {
+        lives = 3;
+        updateLivesUI();
+        clearTimeout(memorizeTimeout);
+        clearInterval(countdownInterval);
+        clearTimer();
+        score = 0;
+        round = 0;
+        streak = 0;
+        bestStreak = 0;
+        showScreen("game-screen");
+        nextRound();
+      }
+
+      function updateLivesUI() {
+        let hearts = "";
+
+        for (let i = 0; i < lives; i++) {
+          hearts += "❤️";
+        }
+
+        for (let i = lives; i < 3; i++) {
+          hearts += "🖤";
+        }
+
+        document.getElementById("lives-display").textContent = hearts;
+      }
+
+      function nextRound() {
+        showScreen("game-screen");
+        round++;
+        tapIndex = 0;
+        gameActive = false;
+        const d = getDifficulty(round);
+        document.getElementById("hud-round").textContent = "Round " + round;
+        document.getElementById("hud-score").textContent = score;
+        updateStreakBadge();
+
+        // Build order
+        let pool = shuffle(ITEMS);
+        currentOrder = [];
+        let base = pool.slice(0, d.orderLen);
+        for (let i = 0; i < d.orderLen; i++) {
+          if (d.dupes && i > 1 && Math.random() < 0.3 && i < d.orderLen - 1) {
+            currentOrder.push(
+              currentOrder[Math.floor(Math.random() * currentOrder.length)],
+            );
+          } else {
+            currentOrder.push(base[i] || base[i % base.length]);
+          }
+        }
+
+        renderOrderSlots();
+        showMemorize(d);
+      }
+
+      function renderOrderSlots() {
+        const slots = document.getElementById("order-slots");
+        const small = currentOrder.length > 5;
+        slots.innerHTML = currentOrder
+          .map(
+            (_, i) =>
+              `<div class="order-slot${small ? " small" : ""}" id="slot-${i}"></div>`,
+          )
+          .join("");
+      }
+
+      function showMemorize(d) {
+        document.getElementById("phase-label").textContent = "MEMORIZE";
+        document.getElementById("memorize-panel").style.display = "";
+        document.getElementById("item-grid").style.display = "none";
+
+        const items = document.getElementById("memorize-items");
+        items.innerHTML = currentOrder
+          .map(
+            (it) =>
+              `<div class="mem-item"><div class="mem-emoji">${it.e}</div><div class="mem-label">${it.n}</div></div>`,
+          )
+          .join("");
+
+        let remaining = Math.ceil(d.memTime / 1000);
+        const hint = document.getElementById("mem-countdown");
+        hint.textContent = `${remaining}s to remember...`;
+
+        setTimerBar(d.memTime, "var(--blue)");
+
+        clearInterval(countdownInterval);
+        countdownInterval = setInterval(() => {
+          remaining--;
+          if (remaining > 0) hint.textContent = `${remaining}s to remember...`;
+        }, 1000);
+
+        clearTimeout(memorizeTimeout);
+
+        memorizeTimeout = setTimeout(() => {
+          clearInterval(countdownInterval);
+          showRecall(d);
+        }, d.memTime);
+      }
+
+      function showRecall(d) {
+        document.getElementById("phase-label").textContent = "TAP IN ORDER!";
+        document.getElementById("memorize-panel").style.display = "none";
+        const grid = document.getElementById("item-grid");
+        grid.style.display = "";
+        grid.className = "grid " + (d.gridSize === 16 ? "grid-4" : "grid-3");
+        tapIndex = 0;
+        gameActive = true;
+
+        // Build grid items: targets + distractors
+        const targetSet = new Set(currentOrder.map((x) => x.e));
+        const distractors = ITEMS.filter((x) => !targetSet.has(x.e));
+        const shuffledDist = shuffle(distractors);
+        const needed = d.gridSize - targetSet.size;
+        const gridItems = shuffle([
+          ...ITEMS.filter((x) => targetSet.has(x.e)),
+          ...shuffledDist.slice(0, needed),
+        ]);
+
+        grid.innerHTML = gridItems
+          .map(
+            (it) => `
+    <div class="grid-cell" data-emoji="${it.e}" onclick="handleTap(this,'${it.e}')">
+      <span style="font-size:${d.gridSize === 16 ? "26px" : "30px"}">${it.e}</span>
+      <span class="grid-cell-label">${it.n}</span>
+    </div>`,
+          )
+          .join("");
+
+        highlightActiveSlot();
+        const recallTime = Math.max(6000 - round * 100, 3500);
+        setTimerBar(recallTime, "var(--primary)", () => endGame(false));
+      }
+
+      function handleTap(el, emoji) {
+        if (
+          !gameActive ||
+          el.classList.contains("disabled") ||
+          el.classList.contains("correct-flash")
+        )
+          return;
+        const expected = currentOrder[tapIndex];
+        if (emoji === expected.e) {
+          el.classList.add("correct-flash");
+          setTimeout(() => el.classList.remove("correct-flash"), 400);
+          markSlot(tapIndex, "filled");
+          tapIndex++;
+          spawnFloat(el, "+" + getRoundPoints(), false);
+          if (tapIndex >= currentOrder.length) {
+            gameActive = false;
+            clearTimer();
+            streak++;
+            if (streak > bestStreak) bestStreak = streak;
+            const pts = getRoundPoints() * currentOrder.length;
+            score += pts;
+            showResult();
+          } else {
+            highlightActiveSlot();
+          }
+        } else {
+          el.classList.add("wrong-flash");
+          setTimeout(() => el.classList.remove("wrong-flash"), 400);
+          markSlot(tapIndex, "wrong");
+          setTimeout(() => markSlot(tapIndex, "active"), 400);
+          spawnFloat(el, "✗", true);
+          // gameActive = false;
+          // clearTimer();
+          // setTimeout(() => endGame(false), 600);
+          lives--;
+          updateLivesUI();
+
+          if (lives <= 0) {
+            gameActive = false;
+            clearTimer();
+            setTimeout(() => endGame(false), 600);
+          } else {
+            streak = 0;
+          }
+        }
+      }
+
+      function getRoundPoints() {
+        return Math.max(10, 10 + round * 2 + streak * 2);
+      }
+
+      function markSlot(i, cls) {
+        const slot = document.getElementById("slot-" + i);
+        if (!slot) return;
+        slot.className =
+          slot.className.replace(/\b(filled|active|wrong)\b/g, "").trim() +
+          " " +
+          cls;
+        if (cls === "filled") {
+          slot.textContent = currentOrder[i].e;
+        }
+      }
+
+      function highlightActiveSlot() {
+        for (let i = 0; i < currentOrder.length; i++) {
+          const slot = document.getElementById("slot-" + i);
+          if (!slot) continue;
+          slot.className = slot.className.replace(/\b(active)\b/g, "").trim();
+          if (i === tapIndex) slot.classList.add("active");
+        }
+      }
+
+      function showResult() {
+        showScreen("result-screen");
+        const card = document.getElementById("result-card");
+        card.className = "result-card";
+        void card.offsetWidth;
+        card.className = "result-card celebrate";
+        document.getElementById("result-emoji").textContent =
+          streak > 3 ? "🔥" : streak > 1 ? "⭐" : "🎉";
+        document.getElementById("result-title").textContent =
+          streak > 3 ? "On Fire!" : streak > 1 ? "Great!" : "Nice!";
+        document.getElementById("result-sub").textContent =
+          "Round " + round + " complete!";
+        document.getElementById("res-score").textContent = score;
+        document.getElementById("res-streak").textContent = streak;
+        if (streak > 1) spawnConfetti();
+      }
+
+      function endGame() {
+        gameActive = false;
+        clearTimer();
+        if (score > bestScore) bestScore = score;
+        document.getElementById("go-score").textContent = score;
+        document.getElementById("go-rounds").textContent = round;
+        document.getElementById("go-best-streak").textContent = bestStreak;
+        document.getElementById("go-sub").textContent =
+          round <= 3
+            ? "Keep practicing!"
+            : round <= 7
+              ? "Getting better!"
+              : "Amazing memory!";
+        const bt = document.getElementById("go-best-tag");
+        if (score >= bestScore && score > 0)
+          bt.textContent = "🏆 New High Score!";
+        else bt.textContent = "";
+        showScreen("gameover-screen");
+      }
+
+      function updateStreakBadge() {
+        const badge = document.getElementById("streak-badge");
+        document.getElementById("streak-count").textContent = streak;
+        if (streak >= 2) {
+          badge.classList.add("show");
+        } else {
+          badge.classList.remove("show");
+        }
+      }
+
+      function setTimerBar(duration, color, onEnd) {
+        clearTimer();
+        const bar = document.getElementById("timer-bar");
+        bar.style.transition = "none";
+        bar.style.width = "100%";
+        bar.style.background = color || "var(--primary)";
+        bar.classList.remove("warning");
+        void bar.offsetWidth;
+        bar.style.transition = `width ${duration}ms linear`;
+        bar.style.width = "0%";
+        const warnAt = duration * 0.3;
+        setTimeout(() => {
+          if (gameActive || !onEnd) bar.classList.add("warning");
+        }, duration - warnAt);
+        if (onEnd) {
+          timerInterval = setTimeout(() => {
+            if (gameActive) onEnd();
+          }, duration);
+        }
+      }
+
+      function clearTimer() {
+        clearTimeout(timerInterval);
+      }
+
+      function showScreen(id) {
+        document
+          .querySelectorAll(".screen")
+          .forEach((s) => s.classList.remove("active"));
+        document.getElementById(id).classList.add("active");
+      }
+
+      function spawnFloat(el, text, isWrong) {
+        const rect = el.getBoundingClientRect();
+        const div = document.createElement("div");
+        div.className = "float-score" + (isWrong ? " wrong" : "");
+        div.textContent = isWrong ? text : "+" + text.replace("+", "");
+        div.style.left = rect.left + rect.width / 2 - 20 + "px";
+        div.style.top = rect.top + "px";
+        document.body.appendChild(div);
+        setTimeout(() => div.remove(), 900);
+      }
+
+      function spawnConfetti() {
+        const colors = [
+          "#FF6B35",
+          "#2ECC71",
+          "#3498DB",
+          "#9B59B6",
+          "#F1C40F",
+          "#E74C3C",
+          "#1ABC9C",
+        ];
+        for (let i = 0; i < 28; i++) {
+          setTimeout(() => {
+            const c = document.createElement("div");
+            c.className = "confetti-piece";
+            c.style.setProperty("--dur", 0.9 + Math.random() * 0.7 + "s");
+            c.style.setProperty(
+              "--rot",
+              (Math.random() > 0.5 ? 1 : -1) * 180 +
+                Math.random() * 180 +
+                "deg",
+            );
+            c.style.left = Math.random() * 100 + "vw";
+            c.style.top = 0;
+            c.style.background =
+              colors[Math.floor(Math.random() * colors.length)];
+            c.style.borderRadius = Math.random() > 0.5 ? "50%" : "2px";
+            document.body.appendChild(c);
+            setTimeout(() => c.remove(), 1800);
+          }, i * 30);
+        }
+      }
+    </script>
+  </body>
+</html>
